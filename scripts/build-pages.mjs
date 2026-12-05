@@ -76,13 +76,18 @@ const data = {
       detail: htmlProse(item.detail),
       example: item.example,
     })),
-    questions: questions.lessonQuiz(lesson).map((item) => ({
-      id: item.id,
-      prompt: item.prompt,
-      hear: item.hear ?? "",
-      choices: item.choices,
-      correct: item.correct,
-      why: htmlProse(item.why),
+    questions: questions.lessonDrills(lesson).map((drill) => ({
+      id: drill.id,
+      title: drill.title,
+      blurb: drill.blurb,
+      questions: drill.questions.map((item) => ({
+        id: item.id,
+        prompt: item.prompt,
+        hear: item.hear ?? "",
+        choices: item.choices,
+        correct: item.correct,
+        why: htmlProse(item.why),
+      })),
     })),
   })),
   themes: vocabMod.themes.map((theme) => ({
@@ -267,11 +272,28 @@ function home() {
     '<a class="row" href="#/frasi/' + group.slug + '"><img class="thumb" alt="" src="' + esc(group.image) + '"><span><b lang="it">' +
     esc(group.title) + '</b><span>' + esc(group.kicker) + '</span></span></a>'
   ).join('');
-  return '<p class="kicker">Quaderno</p><h1>Italiano</h1><p class="lede">Seven tenses, regular and irregular verbs, words, and phrases. Hear it uses the Italian voice on this phone or computer.</p>' +
+  return '<p class="kicker">Quaderno</p><h1>Italiano</h1><p class="lede">The present is split in two: regular verbs together, then each irregular verb on its own. Hear it uses the Italian voice on this phone or computer.</p>' +
     '<img class="hero" alt="Watercolor of a Roman piazza" src="public/illustrations/piazza.jpg">' +
     '<h2>Tempi</h2><div class="list">' + lessons + '</div>' +
     '<h2>Parole</h2><div class="list">' + themes + '</div>' +
     '<h2>Frasi</h2><div class="list">' + phrases + '</div>';
+}
+
+function practiceLinks(lesson) {
+  if (lesson.questions.length < 2) {
+    const only = lesson.questions[0];
+    return '<a class="primary" href="#/tempi/' + lesson.slug + '/esercizi/' + only.id + '">Practice every subject</a>';
+  }
+  const rows = lesson.questions.map((drill) =>
+    '<a class="row" href="#/tempi/' + lesson.slug + '/esercizi/' + drill.id + '"><span><b lang="it">' +
+    esc(drill.title) + '</b><span>' + esc(drill.blurb) + ' · ' + drill.questions.length + ' items</span></span></a>'
+  ).join('');
+  const lede = lesson.slug === "presente-irregolare"
+    ? "Each verb has its own practice, about twelve items, every pronoun."
+    : lesson.slug === "presente"
+      ? "One set for the regular patterns, every pronoun."
+      : "Every subject of every verb.";
+  return '<h2>Practice</h2><p class="lede">' + lede + '</p><div class="list">' + rows + '</div>';
 }
 
 function lessonPage(lesson) {
@@ -285,27 +307,29 @@ function lessonPage(lesson) {
     esc(lesson.nameIt) + '</h1><p class="lede">' + esc(lesson.tagline) + '</p><img class="card-img" alt="' +
     esc(lesson.alt) + '" src="' + esc(lesson.image) + '">' +
     lesson.overview.map((part) => '<p>' + part + '</p>').join('') +
-    '<h2>When to use it</h2>' + blocks(lesson.uses) +
-    '<h2>How it is built</h2>' + blocks(lesson.formation) +
-    '<h2>Regular</h2>' + lesson.regularIntro.map((part) => '<p>' + part + '</p>').join('') + regulars +
-    '<h2>Irregular</h2>' + lesson.irregularIntro.map((part) => '<p>' + part + '</p>').join('') + irregulars +
+    (lesson.uses.length ? '<h2>When to use it</h2>' + blocks(lesson.uses) : '') +
+    (lesson.formation.length ? '<h2>How it is built</h2>' + blocks(lesson.formation) : '') +
+    (lesson.regulars.length ? '<h2>Regular</h2>' + lesson.regularIntro.map((part) => '<p>' + part + '</p>').join('') + regulars : '') +
+    (lesson.irregulars.length ? '<h2>Irregular</h2>' + lesson.irregularIntro.map((part) => '<p>' + part + '</p>').join('') + irregulars : '') +
     (reference ? '<h2>' + esc(lesson.referenceTitle || 'Reference') + '</h2>' + lesson.referenceIntro.map((part) => '<p>' + part + '</p>').join('') + reference : '') +
     '<h2>Watch for</h2>' + blocks(lesson.pitfalls) +
     '<section class="note"><p class="note-k">Remember</p><p>' + lesson.remember + '</p></section>' +
-    '<a class="primary" href="#/tempi/' + lesson.slug + '/esercizi">Practice every subject</a>';
+    practiceLinks(lesson);
 }
 
-function quizPage(lesson) {
-  if (!quiz || quiz.slug !== lesson.slug) {
-    quiz = { slug: lesson.slug, index: 0, score: 0, picked: null };
+function quizPage(lesson, drillId) {
+  const drill = lesson.questions.find((item) => item.id === drillId) || lesson.questions[0];
+  if (!quiz || quiz.slug !== drill.id) {
+    quiz = { slug: drill.id, lesson: lesson.slug, index: 0, score: 0, picked: null };
   }
-  const total = lesson.questions.length;
+  const back = lesson.questions.length > 1 ? '#/tempi/' + lesson.slug : '#/tempi/' + lesson.slug;
+  const total = drill.questions.length;
   if (quiz.index >= total) {
-    return '<a class="back" href="#/tempi/' + lesson.slug + '">← ' + esc(lesson.nameIt) + '</a><p class="kicker">Esercizi</p><h1>Done</h1><p class="prompt">' +
-      quiz.score + ' / ' + total + '</p><p class="lede">Eighty percent is a solid pass. The persons were split evenly, including io, tu, and loro.</p>' +
-      '<a class="primary" href="#/tempi/' + lesson.slug + '/esercizi" id="again">Start again</a>';
+    return '<a class="back" href="' + back + '">← ' + esc(lesson.nameIt) + '</a><p class="kicker">' + esc(drill.title) + '</p><h1>Done</h1><p class="prompt">' +
+      quiz.score + ' / ' + total + '</p><p class="lede">Eighty percent is a solid pass. Run it again if a person is still shaky.</p>' +
+      '<button class="primary" type="button" id="again">Start again</button>';
   }
-  const item = lesson.questions[quiz.index];
+  const item = drill.questions[quiz.index];
   const choices = item.choices.map((choice) => {
     let cls = "opt";
     if (quiz.picked) cls += choice === item.correct ? " good" : choice === quiz.picked ? " bad" : "";
@@ -314,7 +338,7 @@ function quizPage(lesson) {
   }).join('');
   const why = quiz.picked ? '<section class="note"><p>' + item.why + '</p></section><button class="primary" type="button" id="next">' +
     (quiz.index + 1 === total ? "See score" : "Next") + '</button>' : '';
-  return '<a class="back" href="#/tempi/' + lesson.slug + '">← ' + esc(lesson.nameIt) + '</a><p class="progress">' +
+  return '<a class="back" href="' + back + '">← ' + esc(lesson.nameIt) + '</a><p class="kicker" lang="it">' + esc(drill.title) + '</p><p class="progress">' +
     (quiz.index + 1) + ' / ' + total + '</p><p class="prompt">' + esc(item.prompt) + '</p>' +
     (item.hear ? '<div class="line">' + hear(item.hear) + '</div>' : '') + choices + why;
 }
@@ -347,7 +371,7 @@ function render() {
   let html = home();
   if (parts[0] === "tempi" && parts[1]) {
     const lesson = lessonBy(parts[1]);
-    html = lesson ? (parts[2] === "esercizi" ? quizPage(lesson) : lessonPage(lesson)) : home();
+    html = lesson ? (parts[2] === "esercizi" ? quizPage(lesson, parts[3]) : lessonPage(lesson)) : home();
   } else if (parts[0] === "parole") {
     html = parts[1] && themeBy(parts[1]) ? wordPage(themeBy(parts[1])) : catalog("Parole", "Words", "Hear the word, then the example.", data.themes, (item) => "#/parole/" + item.slug);
   } else if (parts[0] === "frasi") {
@@ -356,7 +380,7 @@ function render() {
   app.innerHTML = html;
   paintHear();
   const again = document.getElementById("again");
-  if (again) again.addEventListener("click", () => { quiz = null; });
+  if (again) again.addEventListener("click", () => { quiz = null; render(); });
 }
 
 app.addEventListener("click", (event) => {
@@ -374,8 +398,9 @@ app.addEventListener("click", (event) => {
   }
   const choice = event.target.closest("[data-choice]");
   if (!choice || !quiz || quiz.picked) return;
-  const lesson = lessonBy(quiz.slug);
-  const item = lesson.questions[quiz.index];
+  const lesson = lessonBy(quiz.lesson);
+  const drill = lesson.questions.find((item) => item.id === quiz.slug);
+  const item = drill.questions[quiz.index];
   quiz.picked = choice.dataset.choice;
   if (quiz.picked === item.correct) quiz.score += 1;
   render();
@@ -394,4 +419,10 @@ render();
 
 writeFileSync(new URL("../index.html", import.meta.url), html);
 writeFileSync(new URL("../.nojekyll", import.meta.url), "");
-console.log("wrote index.html", html.length, "bytes", data.lessons.length, "lessons");
+console.log("wrote index.html", html.length, "bytes");
+for (const lesson of data.lessons) {
+  if (lesson.slug !== "presente" && lesson.slug !== "presente-irregolare") continue;
+  for (const drill of lesson.questions) {
+    console.log(drill.id, drill.questions.length);
+  }
+}

@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import * as Tabs from "@radix-ui/react-tabs";
+import { useState } from "react";
 import { getLesson, lessons, neighborLessons } from "@/lib/curriculum";
-import { lessonQuiz } from "@/lib/curriculum/questions";
+import { lessonDrills } from "@/lib/curriculum/questions";
 import { BlockList, Prose } from "@/components/blocks";
 import { ItalianText } from "@/components/italian-text";
 import { Quiz } from "@/components/quiz";
@@ -27,6 +28,14 @@ const TABS = [
   { id: "esercizi", label: "Esercizi" },
 ] as const;
 
+function visibleTabs(lesson: { regulars: unknown[]; irregulars: unknown[] }) {
+  return TABS.filter((tab) => {
+    if (tab.id === "regolari") return lesson.regulars.length > 0;
+    if (tab.id === "irregolari") return lesson.irregulars.length > 0;
+    return true;
+  });
+}
+
 function TensePage() {
   const { slug } = Route.useParams();
   const lesson = getLesson(slug);
@@ -45,7 +54,10 @@ function TensePage() {
   }
 
   const { prev, next } = neighborLessons(lesson.slug);
-  const questions = lessonQuiz(lesson);
+  const drills = lessonDrills(lesson);
+  const [pickedDrill, setPickedDrill] = useState<string | null>(null);
+  const drill = drills.find((item) => item.id === pickedDrill) ?? drills[0];
+  const tabs = visibleTabs(lesson);
 
   return (
     <article className="grid gap-6">
@@ -73,7 +85,7 @@ function TensePage() {
 
       <Tabs.Root defaultValue="uso" className="grid gap-4">
         <Tabs.List className="flex gap-2 overflow-x-auto pb-1" aria-label="Chapter sections">
-          {TABS.map((tab) => (
+          {tabs.map((tab) => (
             <Tabs.Trigger
               key={tab.id}
               value={tab.id}
@@ -134,10 +146,33 @@ function TensePage() {
 
         <Tabs.Content value="esercizi" className="grid gap-4">
           <p className="text-sm leading-relaxed text-muted">
-            Usage questions first, then every subject on each verb card — io, tu, lui/lei, noi, voi, and loro, not only one person. The ear reads the
-            prompt when there is Italian to hear. Eighty percent marks the chapter studied.
+            {lesson.slug === "presente"
+              ? "One practice for the regular patterns, every pronoun from io to loro."
+              : lesson.slug === "presente-irregolare"
+                ? "Each irregular verb has its own chart above and its own practice here, about twelve items."
+                : "Usage questions first, then every subject on each verb card — io, tu, lui/lei, noi, voi, and loro. Eighty percent marks the chapter studied."}
           </p>
-          <Quiz deckId={lesson.slug} title={lesson.nameIt} questions={questions} />
+          {drills.length > 1 ? (
+            <div className="flex gap-2 overflow-x-auto pb-1">
+              {drills.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setPickedDrill(item.id)}
+                  className={cn(
+                    "shrink-0 rounded-full border px-4 py-2 text-sm font-semibold",
+                    item.id === drill.id
+                      ? "border-ink bg-ink text-paper"
+                      : "border-line bg-card text-ink",
+                  )}
+                >
+                  {item.title}
+                </button>
+              ))}
+            </div>
+          ) : null}
+          <p className="text-sm text-muted">{drill.blurb}</p>
+          <Quiz key={drill.id} deckId={drill.id} title={drill.title} questions={drill.questions} />
         </Tabs.Content>
       </Tabs.Root>
 

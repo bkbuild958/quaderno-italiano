@@ -26,9 +26,7 @@ function PracticePage() {
           <p className="text-xs font-semibold tracking-wide text-terra uppercase">Pratica</p>
           <h1 className="font-display text-4xl font-semibold text-ink">Check what stuck</h1>
           <p className="max-w-2xl text-sm leading-relaxed text-muted">
-            Pick a tense, the vocabulary shelf, or the phrase book. Answers explain themselves.
-            A score of 80% marks that set studied on this device. Vocabulary and phrase
-            practice is a dozen at a time; the tense sets use every verb in the chapter.
+            Pick a set. In the present, regular verbs are together and each irregular verb is its own drill. Eighty percent marks that set studied on this device.
           </p>
         </div>
       </header>

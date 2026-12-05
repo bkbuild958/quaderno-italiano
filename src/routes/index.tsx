@@ -33,7 +33,7 @@ function Home() {
             </h1>
           </div>
           <p className="max-w-2xl text-base leading-relaxed text-muted">
-            Seven tenses, with regular and irregular verbs kept apart. Then the words and the
+            Seven tenses. The present is split: regular verbs in one chapter, each irregular verb on its own. Then the words and the
             phrases people actually say. Every new form has an ear — press it to hear the Italian.
           </p>
           <div className="flex flex-wrap items-center gap-3 text-sm">
@@ -57,8 +57,7 @@ function Home() {
       <section>
         <h2 className="font-display text-2xl font-semibold text-ink">Tempi verbali</h2>
         <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">
-          Each chapter explains when the tense is used, how regular verbs are built, and which
-          irregulars refuse the pattern. Exercises sit at the end.
+          The present is two chapters. Regular conjugations stay together. Irregulars are separate, with a chart and a practice for each verb.
         </p>
         <ol className="mt-4 grid gap-3 sm:grid-cols-2">
           {lessons.map((lesson) => (
