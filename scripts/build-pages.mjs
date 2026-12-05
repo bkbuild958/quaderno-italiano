@@ -189,6 +189,7 @@ const data = JSON.parse(document.getElementById("lab-data").textContent);
 const app = document.getElementById("app");
 let speaking = "";
 let quiz = null;
+let clip = null;
 
 function esc(value) {
   return String(value)
@@ -198,23 +199,59 @@ function esc(value) {
     .replaceAll('"', "\\u0026quot;");
 }
 
-function speak(text) {
-  const line = String(text || "").trim();
-  if (!line || !window.speechSynthesis) return;
-  window.speechSynthesis.cancel();
-  speaking = line;
+function italianVoice() {
+  if (!window.speechSynthesis) return null;
+  const voices = window.speechSynthesis.getVoices();
+  return voices.find((item) => /it[-_]IT/i.test(item.lang)) || voices.find((item) => /^it/i.test(item.lang)) || null;
+}
+
+function speakNative(line) {
+  if (!window.speechSynthesis) {
+    speaking = "";
+    paintHear();
+    return;
+  }
   const utter = new SpeechSynthesisUtterance(line);
   utter.lang = "it-IT";
   utter.rate = 0.9;
-  const voices = window.speechSynthesis.getVoices();
-  const voice = voices.find((item) => /it[-_]IT/i.test(item.lang)) || voices.find((item) => /^it/i.test(item.lang));
+  const voice = italianVoice();
   if (voice) utter.voice = voice;
   utter.onend = utter.onerror = () => {
     if (speaking === line) speaking = "";
     paintHear();
   };
-  window.speechSynthesis.speak(utter);
+  window.speechSynthesis.resume();
+  window.setTimeout(() => {
+    window.speechSynthesis.resume();
+    window.speechSynthesis.speak(utter);
+  }, 80);
+}
+
+function speak(text) {
+  const line = String(text || "").replace(/\\s+/g, " ").trim();
+  if (!line) return;
+  if (clip) {
+    clip.pause();
+    clip = null;
+  }
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  speaking = line;
   paintHear();
+  const el = new Audio("https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=it&q=" + encodeURIComponent(line.slice(0, 180)));
+  clip = el;
+  let fell = false;
+  const fallback = () => {
+    if (fell || speaking !== line) return;
+    fell = true;
+    speakNative(line);
+  };
+  el.onended = () => {
+    if (speaking === line) speaking = "";
+    paintHear();
+  };
+  el.onerror = fallback;
+  const played = el.play();
+  if (played && played.catch) played.catch(fallback);
 }
 
 function paintHear() {
@@ -410,7 +447,10 @@ window.addEventListener("hashchange", () => {
   if (!location.hash.includes("/esercizi")) quiz = null;
   render();
 });
-if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = () => {};
+if (window.speechSynthesis) {
+  window.speechSynthesis.getVoices();
+  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+}
 render();
 </script>
 </body>
