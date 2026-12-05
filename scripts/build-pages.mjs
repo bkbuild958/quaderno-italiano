@@ -1,4 +1,5 @@
-import { writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "vite";
 
 const vite = await createServer({
@@ -110,7 +111,80 @@ const data = {
   })),
 };
 
+function cleanLine(text) {
+  return String(text || "").replace(/\s+/g, " ").trim();
+}
+
+function clipPath(text) {
+  const id = createHash("sha256").update(text).digest("hex").slice(0, 16);
+  return `audio/${id}.mp3`;
+}
+
+const spoken = new Set();
+function keep(text) {
+  const line = cleanLine(text);
+  if (line) spoken.add(line);
+}
+for (const lesson of data.lessons) {
+  for (const verb of [...lesson.regulars, ...lesson.irregulars]) {
+    for (const row of verb.rows) {
+      keep(row.label === "tu negativo" ? row.form : `${row.label} ${row.form}`);
+    }
+    keep(verb.example?.it);
+  }
+  for (const block of [...lesson.uses, ...lesson.formation, ...lesson.pitfalls]) {
+    for (const example of block.examples ?? []) keep(example.it);
+  }
+  for (const item of lesson.reference ?? []) keep(item.example?.it);
+  for (const drill of lesson.questions) {
+    for (const item of drill.questions) keep(item.hear);
+  }
+}
+for (const theme of data.themes) {
+  for (const word of theme.words) keep(word.it);
+}
+for (const group of data.phrases) {
+  for (const phrase of group.phrases) keep(phrase.it);
+}
+
+mkdirSync(new URL("../audio/", import.meta.url), { recursive: true });
+const clips = {};
+let fetched = 0;
+for (const line of spoken) {
+  const rel = clipPath(line);
+  clips[line] = rel;
+  const dest = new URL(`../${rel}`, import.meta.url);
+  if (existsSync(dest) && statSync(dest).size > 400) continue;
+  const upstream = new URL("https://translate.googleapis.com/translate_tts");
+  upstream.searchParams.set("ie", "UTF-8");
+  upstream.searchParams.set("client", "gtx");
+  upstream.searchParams.set("tl", "it");
+  upstream.searchParams.set("q", line.slice(0, 180));
+  let bytes = null;
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const res = await fetch(upstream, {
+      headers: {
+        "User-Agent": "Mozilla/5.0",
+        Referer: "https://translate.google.com/",
+      },
+    });
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (res.ok && buf.length > 400) {
+      bytes = buf;
+      break;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 400 * (attempt + 1)));
+  }
+  if (!bytes) throw new Error(`No audio for ${line}`);
+  writeFileSync(dest, bytes);
+  fetched += 1;
+  if (fetched % 20 === 0) console.log("audio", fetched);
+  await new Promise((resolve) => setTimeout(resolve, 40));
+}
+console.log("clips", spoken.size, "fetched", fetched);
+
 const json = JSON.stringify(data).replaceAll("<", "\\u003c");
+const clipJson = JSON.stringify(clips).replaceAll("<", "\\u003c");
 
 const html = `<!DOCTYPE html>
 <html lang="en">
@@ -184,12 +258,15 @@ td.form { font-family: Fraunces, Georgia, serif; font-size: 1.15rem; }
 <body>
 <div id="app" class="page"></div>
 <script type="application/json" id="lab-data">${json}</script>
+<script type="application/json" id="clip-map">${clipJson}</script>
 <script>
 const data = JSON.parse(document.getElementById("lab-data").textContent);
+const clips = JSON.parse(document.getElementById("clip-map").textContent);
 const app = document.getElementById("app");
 let speaking = "";
 let quiz = null;
 let clip = null;
+let heldUtterance = null;
 
 function esc(value) {
   return String(value)
@@ -212,46 +289,52 @@ function speakNative(line) {
     return;
   }
   const utter = new SpeechSynthesisUtterance(line);
+  heldUtterance = utter;
   utter.lang = "it-IT";
-  utter.rate = 0.9;
+  utter.rate = 0.92;
   const voice = italianVoice();
   if (voice) utter.voice = voice;
   utter.onend = utter.onerror = () => {
     if (speaking === line) speaking = "";
     paintHear();
   };
-  window.speechSynthesis.resume();
+  const synth = window.speechSynthesis;
+  synth.resume();
   window.setTimeout(() => {
-    window.speechSynthesis.resume();
-    window.speechSynthesis.speak(utter);
-  }, 80);
+    synth.resume();
+    synth.speak(utter);
+  }, 60);
+}
+
+function finishSpeak(line) {
+  if (speaking === line) speaking = "";
+  paintHear();
 }
 
 function speak(text) {
   const line = String(text || "").replace(/\\s+/g, " ").trim();
   if (!line) return;
   if (clip) {
+    clip.onended = null;
+    clip.onerror = null;
     clip.pause();
     clip = null;
   }
   if (window.speechSynthesis) window.speechSynthesis.cancel();
   speaking = line;
   paintHear();
-  const el = new Audio("https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=it&q=" + encodeURIComponent(line.slice(0, 180)));
-  clip = el;
-  let fell = false;
-  const fallback = () => {
-    if (fell || speaking !== line) return;
-    fell = true;
+  const file = clips[line];
+  if (!file) {
     speakNative(line);
-  };
-  el.onended = () => {
-    if (speaking === line) speaking = "";
-    paintHear();
-  };
-  el.onerror = fallback;
+    return;
+  }
+  const el = new Audio(file);
+  clip = el;
+  el.preload = "auto";
+  el.onended = () => finishSpeak(line);
+  el.onerror = () => speakNative(line);
   const played = el.play();
-  if (played && played.catch) played.catch(fallback);
+  if (played && played.catch) played.catch(() => speakNative(line));
 }
 
 function paintHear() {
