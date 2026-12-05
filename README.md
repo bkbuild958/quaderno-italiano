@@ -1,10 +1,10 @@
 # Quaderno Italiano
 
-Italian practice notebook: seven verb tenses, regular and irregular verbs, vocabulary, common phrases, and listening.
+Practice page: https://bkbuild958.github.io/quaderno-italiano/
+
+Same shape as the Portuguese lab: one page on GitHub, with Hear it on every word, phrase, and conjugation. The full app source is in this repo too.
 
 ```bash
 npm install
 npm run dev
 ```
-
-Open http://localhost:8080. Ear buttons next to each word and phrase play the Italian.
