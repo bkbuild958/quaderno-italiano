@@ -1,0 +1,17 @@
+node_modules
+dist
+.output
+.nitro
+.vinxi
+.tanstack
+.vercel
+.grok
+.env
+.env.*
+!.env.example
+screenshots
+artifacts
+.project_id
+.node_modules.lock
+*.log
+.DS_Store

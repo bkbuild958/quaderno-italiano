@@ -1,0 +1,178 @@
+import type { PhraseGroup } from "./types";
+
+export const phraseGroups: PhraseGroup[] = [
+  {
+    slug: "saluti",
+    title: "Saluti",
+    kicker: "Hello, and the right goodbye",
+    image: "/illustrations/saluto.jpg",
+    alt: "Watercolor of a greeting at an Italian doorway",
+    intro: [
+      "Ciao works both ways with friends, in and out. Buongiorno and buonasera are hello, not only “good morning” as a wish. Buonanotte is for when someone is going to sleep, not for leaving a shop.",
+    ],
+    phrases: [
+      { it: "Ciao.", en: "Hi / bye.", note: "Informal, both arrival and departure." },
+      { it: "Buongiorno.", en: "Good morning / hello.", note: "From morning until late afternoon, also to strangers." },
+      { it: "Buonasera.", en: "Good evening.", note: "A greeting after late afternoon. Not a goodbye." },
+      { it: "Buonanotte.", en: "Good night.", note: "Said when the night is ending for someone, not as you enter a restaurant." },
+      { it: "Arrivederci.", en: "Goodbye.", note: "The safe exit with people you do not ciao." },
+      { it: "A dopo.", en: "See you later.", note: "A presto is less specific. A domani pins the day." },
+      { it: "Come stai?", en: "How are you?", note: "Come sta? is the formal singular. Come state? is you-plural." },
+      { it: "Bene, grazie. E tu?", en: "Fine, thanks. And you?", note: "E Lei? if the other person is formal." },
+      { it: "Piacere.", en: "Nice to meet you.", note: "Short for piacere di conoscerti / conoscerla." },
+      { it: "Mi chiamo Anna.", en: "My name is Anna.", note: "Come ti chiami? / Come si chiama?" },
+    ],
+  },
+  {
+    slug: "cortesia",
+    title: "Cortesia",
+    kicker: "Please, thanks, and the many lives of prego",
+    image: "/illustrations/piazza.jpg",
+    alt: "Watercolor of a sunny Italian square",
+    intro: [
+      "Prego is doing several jobs: you’re welcome, go ahead, after you, and “how can I help you?”. The context is the translation. Scusa is tu. Scusi is Lei.",
+    ],
+    phrases: [
+      { it: "Per favore.", en: "Please.", note: "Per piacere is the same warmth, a little softer." },
+      { it: "Grazie mille.", en: "Thanks a lot.", note: "Grazie is enough. Tante grazie is another step up." },
+      { it: "Prego.", en: "You’re welcome / go ahead.", note: "Also what a shopkeeper says when they reach you: “yes?”" },
+      { it: "Scusi.", en: "Excuse me.", note: "Formal. Scusa to a friend. Mi scusi if you bumped someone." },
+      { it: "Permesso?", en: "May I get by?", note: "Said when you need to pass through a crowd or a doorway." },
+      { it: "Mi dispiace.", en: "I’m sorry.", note: "For regret. Scusa is for a small bump or an interruption." },
+      { it: "Non c’è di che.", en: "Don’t mention it.", note: "A fuller you’re-welcome. Figurati is the friendly version." },
+      { it: "Figurati.", en: "Don’t mention it / no way.", note: "Si figuri is formal. Also used to wave off a thanks, or to say “as if!”." },
+    ],
+  },
+  {
+    slug: "tavola",
+    title: "Al bar e a tavola",
+    kicker: "Order, sit, pay",
+    image: "/illustrations/pranzo.jpg",
+    alt: "Watercolor of a Sunday lunch table",
+    intro: [
+      "Vorrei is the polite workhorse. You can also use the present as a decision you have already made: prendo un’insalata. Both are polite if your voice is.",
+    ],
+    phrases: [
+      { it: "Un tavolo per due, per favore.", en: "A table for two, please.", note: "Per due persone if you want to be explicit." },
+      { it: "Vorrei un caffè.", en: "I would like an espresso.", note: "The conditional of volere. See the condizionale chapter." },
+      { it: "Da asporto.", en: "To go / takeaway.", note: "Also da portare via." },
+      { it: "Sono allergica alle noci.", en: "I’m allergic to nuts.", note: "Allergico if you are masculine. Senza glutine is gluten-free." },
+      { it: "È buonissimo.", en: "It’s delicious.", note: "Buonissimo is the absolute superlative, not “very” plus an extra word." },
+      { it: "Il conto, per favore.", en: "The bill, please.", note: "You usually have to ask. It does not arrive on its own." },
+      { it: "Posso pagare con la carta?", en: "Can I pay by card?", note: "In contanti is cash. Il resto is the change." },
+      { it: "Acqua naturale o frizzante?", en: "Still or sparkling water?", note: "You will be asked. Naturale is still." },
+    ],
+  },
+  {
+    slug: "strada",
+    title: "Chiedere la strada",
+    kicker: "Getting lost politely",
+    image: "/illustrations/mare.jpg",
+    alt: "Watercolor of a coastal path and cliffside houses",
+    intro: [
+      "Dov’è takes a breath in the middle: dov’è. The answers come back fast. Può ripetere buys you a second pass, and più lentamente buys you a slower one.",
+    ],
+    phrases: [
+      { it: "Scusi, dov’è la stazione?", en: "Excuse me, where is the station?", note: "Dov’è + singular. Dove sono + plural." },
+      { it: "È lontano?", en: "Is it far?", note: "È qui vicino is the answer you want." },
+      { it: "Vada sempre dritto.", en: "Go straight ahead.", note: "Formal. A friend hears vai sempre dritto." },
+      { it: "Giri a destra.", en: "Turn right.", note: "A sinistra is left. All’angolo is at the corner." },
+      { it: "È di fronte alla chiesa.", en: "It’s opposite the church.", note: "Accanto a is next to. Dietro is behind." },
+      { it: "Può ripetere, per favore?", en: "Can you repeat that, please?", note: "Puoi ripetere? to a friend." },
+      { it: "Può parlare più lentamente?", en: "Can you speak more slowly?", note: "Non ho capito is honest and useful." },
+      { it: "Mi sono persa.", en: "I’m lost.", note: "Perso if masculine. The verb is perdersi, so essere and agreement." },
+    ],
+  },
+  {
+    slug: "negozio",
+    title: "Nei negozi",
+    kicker: "Price, size, decision",
+    image: "/illustrations/mercato.jpg",
+    alt: "Watercolor of a market stall",
+    intro: [
+      "Quanto costa? for one thing. Quanto costano? for several. Italians often answer with the number alone. A little silence before lo prendo is normal.",
+    ],
+    phrases: [
+      { it: "Quanto costa?", en: "How much does it cost?", note: "Costano for a plural." },
+      { it: "È troppo caro.", en: "It’s too expensive.", note: "Cara agrees with a feminine noun you already named." },
+      { it: "Posso provare questo?", en: "Can I try this on?", note: "Questa for feminine. Il camerino is the fitting room." },
+      { it: "Avete una taglia più grande?", en: "Do you have a bigger size?", note: "Più piccola is smaller. Una taglia media is a medium." },
+      { it: "Lo prendo.", en: "I’ll take it.", note: "La prendo for a feminine item. Li prendo / le prendo for plurals." },
+      { it: "Solo un’occhiata, grazie.", en: "Just looking, thanks.", note: "Said with a smile when someone offers help." },
+      { it: "Avete delle mele?", en: "Do you have any apples?", note: "Avete is voi, the normal way to address a shop." },
+      { it: "Mi fa uno sconto?", en: "Would you give me a discount?", note: "More at markets than in chain shops. Optional, not expected in a supermarket." },
+    ],
+  },
+  {
+    slug: "arrivo",
+    title: "Treni e hotel",
+    kicker: "Arrival logistics",
+    image: "/illustrations/venezia.jpg",
+    alt: "Watercolor of a Venice canal",
+    intro: [
+      "These are chunks. You do not rebuild them word by word at a counter. Listen, then swap only the city, the number, or the night count.",
+    ],
+    phrases: [
+      { it: "Un biglietto per Roma, per favore.", en: "A ticket to Rome, please.", note: "Per, not a, for destinations with biglietto." },
+      { it: "A che ora parte?", en: "What time does it leave?", note: "A che ora arriva? for the arrival." },
+      { it: "Da quale binario?", en: "From which platform?", note: "They may answer with a bare number." },
+      { it: "Vorrei prenotare una camera.", en: "I would like to book a room.", note: "Prenotare is to book. Una camera doppia is a double." },
+      { it: "Per due notti.", en: "For two nights.", note: "Da venerdì a domenica if you have dates." },
+      { it: "La colazione è inclusa?", en: "Is breakfast included?", note: "Inclusa agrees with colazione." },
+      { it: "Dov’è la mia camera?", en: "Where is my room?", note: "A che piano? means which floor." },
+      { it: "C’è il Wi-Fi?", en: "Is there Wi-Fi?", note: "La password del Wi-Fi, per favore — you will need the second sentence." },
+    ],
+  },
+  {
+    slug: "aiuto",
+    title: "Quando qualcosa non va",
+    kicker: "Help, health, lost things",
+    image: "/illustrations/cucina.jpg",
+    alt: "Watercolor of a home kitchen",
+    intro: [
+      "Keep these exact. In a real problem you will not want to assemble a verb. Mi fa male… plus a body part covers a lot of pharmacies. The pharmacist is often the first stop.",
+    ],
+    phrases: [
+      { it: "Non capisco.", en: "I don’t understand.", note: "Honest, and better than nodding." },
+      { it: "Può aiutarmi?", en: "Can you help me?", note: "Puoi aiutarmi? to a friend." },
+      { it: "Ho bisogno di un medico.", en: "I need a doctor.", note: "La farmacia is the pharmacy. Il pronto soccorso is the ER." },
+      { it: "Mi fa male la testa.", en: "My head hurts.", note: "The body part is the subject. Mi fanno male i piedi for plural." },
+      { it: "Chiamate un’ambulanza.", en: "Call an ambulance.", note: "Voi imperative, because you are asking the people around you." },
+      { it: "Ho perso il portafoglio.", en: "I lost my wallet.", note: "Perdere takes avere here. La borsa is the bag." },
+      { it: "Non funziona.", en: "It doesn’t work.", note: "Useful for cards, keys, phones, and ticket machines." },
+      { it: "Può chiamare questo numero?", en: "Can you call this number?", note: "Have it written down. Spoken digits disappear." },
+    ],
+  },
+  {
+    slug: "vive",
+    title: "Come si parla",
+    kicker: "The small words that sound like a person",
+    image: "/illustrations/vino.jpg",
+    alt: "Watercolor of friends talking over wine",
+    intro: [
+      "These are not filler. They steer the sentence. Magari is hope, not a casual “maybe”. Mica strengthens a no. Boh admits you have no idea, and it is friendlier than silence.",
+    ],
+    phrases: [
+      { it: "Allora.", en: "So / well then.", note: "Opens a decision or a story. Allora, partiamo?" },
+      { it: "Cioè.", en: "I mean / that is.", note: "You are about to rephrase. Not an apology." },
+      { it: "Insomma.", en: "So-so / in short.", note: "As an answer to come stai, it means not great, not awful." },
+      { it: "Comunque.", en: "Anyway.", note: "Returns to the point after a detour." },
+      { it: "Magari!", en: "I wish! / If only!", note: "Hope, sometimes “yeah, maybe” with a bright tone. It is not a flat maybe. Forse is the neutral maybe." },
+      { it: "Boh.", en: "I dunno.", note: "A shrug in one syllable. Informal." },
+      { it: "Mica male.", en: "Not bad at all.", note: "Mica adds a flavor of “not what you might think”. Mica vero = no it isn’t." },
+      { it: "Dai!", en: "Come on!", note: "Encouragement or disbelief, depending on the melody." },
+      { it: "Ti va di uscire?", en: "Do you feel like going out?", note: "Ti va? is “you up for it?”. Non mi va is “I don’t feel like it”." },
+      { it: "In bocca al lupo!", en: "Good luck!", note: "The answer is crepi (il lupo)!, not grazie. Said before exams, shows, and hard days." },
+    ],
+  },
+];
+
+export function allPhrases() {
+  return phraseGroups.flatMap((group) =>
+    group.phrases.map((phrase) => ({
+      ...phrase,
+      group: group.title,
+      groupSlug: group.slug,
+    })),
+  );
+}
